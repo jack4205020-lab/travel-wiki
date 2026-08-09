@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import Breadcrumb from "@/components/Breadcrumb";
 
 type Props = {
   params: Promise<{
@@ -7,14 +8,17 @@ type Props = {
   }>;
 };
 
-export default async function CountryPage({ params }: Props) {
+export default async function CountryPage({
+  params,
+}: Props) {
   const { id } = await params;
 
-  const { data: country, error: countryError } = await supabase
-    .from("countries")
-    .select("*")
-    .eq("id", id)
-    .single();
+  const { data: country, error: countryError } =
+    await supabase
+      .from("countries")
+      .select("*")
+      .eq("id", id)
+      .single();
 
   if (countryError || !country) {
     return (
@@ -24,21 +28,24 @@ export default async function CountryPage({ params }: Props) {
     );
   }
 
-  const { data: cities, error: citiesError } = await supabase
-    .from("cities")
-    .select("*")
-    .eq("country_id", id)
-    .order("id");
+  const { data: cities, error: citiesError } =
+    await supabase
+      .from("cities")
+      .select("*")
+      .eq("country_id", id)
+      .order("id");
 
   return (
     <main className="min-h-screen bg-[#f7f7f5]">
       <div className="mx-auto max-w-5xl px-6 py-10">
-        <Link
-          href="/"
-          className="text-sm text-neutral-500 hover:text-black"
-        >
-          ← 返回首頁
-        </Link>
+
+        <Breadcrumb
+          items={[
+            {
+              label: `${country.emoji} ${country.name}`,
+            },
+          ]}
+        />
 
         <section className="py-16">
           <h1 className="text-5xl font-bold tracking-tight">
@@ -73,6 +80,7 @@ export default async function CountryPage({ params }: Props) {
             ))}
           </section>
         )}
+
       </div>
     </main>
   );

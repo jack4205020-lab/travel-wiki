@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import Breadcrumb from "@/components/Breadcrumb";
 
 type Props = {
   params: Promise<{
@@ -7,14 +7,17 @@ type Props = {
   }>;
 };
 
-export default async function BrandPage({ params }: Props) {
+export default async function BrandPage({
+  params,
+}: Props) {
   const { id } = await params;
 
-  const { data: brand, error: brandError } = await supabase
-    .from("brands")
-    .select("*")
-    .eq("id", id)
-    .single();
+  const { data: brand, error: brandError } =
+    await supabase
+      .from("brands")
+      .select("*")
+      .eq("id", id)
+      .single();
 
   if (brandError || !brand) {
     return (
@@ -24,22 +27,64 @@ export default async function BrandPage({ params }: Props) {
     );
   }
 
-  const { data: stores, error: storesError } = await supabase
-    .from("stores")
+  const { data: category } = await supabase
+    .from("categories")
     .select("*")
-    .eq("brand_id", id)
-    .order("id");
+    .eq("id", brand.category_id)
+    .single();
+
+  const { data: city } = category
+    ? await supabase
+        .from("cities")
+        .select("*")
+        .eq("id", category.city_id)
+        .single()
+    : { data: null };
+
+  const { data: country } = city
+    ? await supabase
+        .from("countries")
+        .select("*")
+        .eq("id", city.country_id)
+        .single()
+    : { data: null };
+
+  const { data: stores, error: storesError } =
+    await supabase
+      .from("stores")
+      .select("*")
+      .eq("brand_id", id)
+      .order("id");
 
   return (
     <main className="min-h-screen bg-[#f7f7f5]">
       <div className="mx-auto max-w-5xl px-6 py-10">
 
-        <Link
-          href={`/category/${brand.category_id}`}
-          className="text-sm text-neutral-500 hover:text-black"
-        >
-          ← 返回
-        </Link>
+        <Breadcrumb
+          items={[
+            {
+              label: `${country?.emoji || ""} ${country?.name || ""}`,
+              href: country
+                ? `/country/${country.id}`
+                : undefined,
+            },
+            {
+              label: `${city?.emoji || ""} ${city?.name || ""}`,
+              href: city
+                ? `/city/${city.id}`
+                : undefined,
+            },
+            {
+              label: `${category?.emoji || ""} ${category?.name || ""}`,
+              href: category
+                ? `/category/${category.id}`
+                : undefined,
+            },
+            {
+              label: brand.name,
+            },
+          ]}
+        />
 
         <section className="py-16">
           <h1 className="text-5xl font-bold tracking-tight">

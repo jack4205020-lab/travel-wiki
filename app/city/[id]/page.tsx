@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import Breadcrumb from "@/components/Breadcrumb";
 
 type Props = {
   params: Promise<{
@@ -7,14 +8,17 @@ type Props = {
   }>;
 };
 
-export default async function CityPage({ params }: Props) {
+export default async function CityPage({
+  params,
+}: Props) {
   const { id } = await params;
 
-  const { data: city, error: cityError } = await supabase
-    .from("cities")
-    .select("*")
-    .eq("id", id)
-    .single();
+  const { data: city, error: cityError } =
+    await supabase
+      .from("cities")
+      .select("*")
+      .eq("id", id)
+      .single();
 
   if (cityError || !city) {
     return (
@@ -24,22 +28,34 @@ export default async function CityPage({ params }: Props) {
     );
   }
 
-  const { data: categories, error: categoriesError } = await supabase
-    .from("categories")
+  const { data: country } = await supabase
+    .from("countries")
     .select("*")
-    .eq("city_id", id)
-    .order("id");
+    .eq("id", city.country_id)
+    .single();
+
+  const { data: categories, error: categoriesError } =
+    await supabase
+      .from("categories")
+      .select("*")
+      .eq("city_id", id)
+      .order("id");
 
   return (
     <main className="min-h-screen bg-[#f7f7f5]">
       <div className="mx-auto max-w-5xl px-6 py-10">
 
-        <Link
-          href={`/country/${city.country_id}`}
-          className="text-sm text-neutral-500 hover:text-black"
-        >
-          ← 返回
-        </Link>
+        <Breadcrumb
+          items={[
+            {
+              label: `${country?.emoji || ""} ${country?.name || ""}`,
+              href: `/country/${city.country_id}`,
+            },
+            {
+              label: `${city.emoji} ${city.name}`,
+            },
+          ]}
+        />
 
         <section className="py-16">
           <h1 className="text-5xl font-bold tracking-tight">

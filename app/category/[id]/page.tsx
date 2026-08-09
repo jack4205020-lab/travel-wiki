@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import Breadcrumb from "@/components/Breadcrumb";
 
 type Props = {
   params: Promise<{
@@ -7,14 +8,17 @@ type Props = {
   }>;
 };
 
-export default async function CategoryPage({ params }: Props) {
+export default async function CategoryPage({
+  params,
+}: Props) {
   const { id } = await params;
 
-  const { data: category, error: categoryError } = await supabase
-    .from("categories")
-    .select("*")
-    .eq("id", id)
-    .single();
+  const { data: category, error: categoryError } =
+    await supabase
+      .from("categories")
+      .select("*")
+      .eq("id", id)
+      .single();
 
   if (categoryError || !category) {
     return (
@@ -24,22 +28,50 @@ export default async function CategoryPage({ params }: Props) {
     );
   }
 
-  const { data: brands, error: brandsError } = await supabase
-    .from("brands")
+  const { data: city } = await supabase
+    .from("cities")
     .select("*")
-    .eq("category_id", id)
-    .order("id");
+    .eq("id", category.city_id)
+    .single();
+
+  const { data: country } = city
+    ? await supabase
+        .from("countries")
+        .select("*")
+        .eq("id", city.country_id)
+        .single()
+    : { data: null };
+
+  const { data: brands, error: brandsError } =
+    await supabase
+      .from("brands")
+      .select("*")
+      .eq("category_id", id)
+      .order("id");
 
   return (
     <main className="min-h-screen bg-[#f7f7f5]">
       <div className="mx-auto max-w-5xl px-6 py-10">
 
-        <Link
-          href={`/city/${category.city_id}`}
-          className="text-sm text-neutral-500 hover:text-black"
-        >
-          ← 返回
-        </Link>
+        <Breadcrumb
+          items={[
+            {
+              label: `${country?.emoji || ""} ${country?.name || ""}`,
+              href: country
+                ? `/country/${country.id}`
+                : undefined,
+            },
+            {
+              label: `${city?.emoji || ""} ${city?.name || ""}`,
+              href: city
+                ? `/city/${city.id}`
+                : undefined,
+            },
+            {
+              label: `${category.emoji} ${category.name}`,
+            },
+          ]}
+        />
 
         <section className="py-16">
           <h1 className="text-5xl font-bold tracking-tight">
