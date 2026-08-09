@@ -142,27 +142,56 @@ export default async function BrandPage({
                     </p>
                   )}
 
-                  {store.naver_map_url && (
-                    <a
-                      href={store.naver_map_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-6 inline-block rounded-xl bg-black px-5 py-3 text-sm font-medium text-white transition hover:bg-neutral-700"
-                    >
-                      在 Naver Map 開啟 ↗
-                    </a>
+                  {store.nearest_station && (
+                    <div className="mt-5 rounded-2xl bg-neutral-50 p-4">
+                      <p className="font-medium">
+                        🚇 {store.nearest_station}
+                      </p>
+
+                      {(store.station_line ||
+                        store.station_exit) && (
+                        <p className="mt-1 text-sm text-neutral-500">
+                          {[
+                            store.station_line,
+                            store.station_exit,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </p>
+                      )}
+
+                      {store.station_walk_minutes !== null &&
+                        store.station_walk_minutes !== undefined && (
+                          <p className="mt-1 text-sm text-neutral-500">
+                            步行約 {store.station_walk_minutes} 分鐘
+                          </p>
+                        )}
+                    </div>
                   )}
 
-                  {store.google_map_url && (
-                    <a
-                      href={store.google_map_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ml-3 mt-6 inline-block rounded-xl border border-neutral-300 bg-white px-5 py-3 text-sm font-medium text-black transition hover:bg-neutral-100"
-                    >
-                      Google Maps ↗
-                    </a>
-                  )}
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    {store.naver_map_url && (
+                      <a
+                        href={store.naver_map_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-block rounded-xl bg-black px-5 py-3 text-sm font-medium text-white transition hover:bg-neutral-700"
+                      >
+                        在 Naver Map 開啟 ↗
+                      </a>
+                    )}
+
+                    {store.google_map_url && (
+                      <a
+                        href={store.google_map_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-block rounded-xl border border-neutral-300 bg-white px-5 py-3 text-sm font-medium text-black transition hover:bg-neutral-100"
+                      >
+                        Google Maps ↗
+                      </a>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

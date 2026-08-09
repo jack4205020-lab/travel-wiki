@@ -49,6 +49,10 @@ export default async function StoresAdminPage() {
           <h1 className="mt-3 text-4xl font-bold">
             📍 分店管理
           </h1>
+
+          <p className="mt-3 text-neutral-500">
+            管理地址、營業時間、地鐵站與地圖連結
+          </p>
         </section>
 
         <section className="mb-10 rounded-3xl border border-neutral-200 bg-white p-8">
@@ -65,10 +69,15 @@ export default async function StoresAdminPage() {
               required
               className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3"
             >
-              <option value="">選擇品牌</option>
+              <option value="">
+                選擇品牌
+              </option>
 
               {brands?.map((brand) => (
-                <option key={brand.id} value={brand.id}>
+                <option
+                  key={brand.id}
+                  value={brand.id}
+                >
                   {brand.name}
                 </option>
               ))}
@@ -86,7 +95,7 @@ export default async function StoresAdminPage() {
               <input
                 type="text"
                 name="area"
-                placeholder="區域"
+                placeholder="區域，例如：聖水"
                 className="rounded-xl border border-neutral-300 px-4 py-3"
               />
             </div>
@@ -101,9 +110,46 @@ export default async function StoresAdminPage() {
             <input
               type="text"
               name="hours"
-              placeholder="營業時間"
+              placeholder="營業時間，例如：11:00–21:00"
               className="w-full rounded-xl border border-neutral-300 px-4 py-3"
             />
+
+            <div className="rounded-2xl bg-neutral-50 p-5">
+              <h3 className="font-bold">
+                🚇 最近地鐵站
+              </h3>
+
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
+                <input
+                  type="text"
+                  name="nearest_station"
+                  placeholder="例如：聖水站"
+                  className="rounded-xl border border-neutral-300 bg-white px-4 py-3"
+                />
+
+                <input
+                  type="text"
+                  name="station_line"
+                  placeholder="例如：2號線"
+                  className="rounded-xl border border-neutral-300 bg-white px-4 py-3"
+                />
+
+                <input
+                  type="text"
+                  name="station_exit"
+                  placeholder="例如：3號出口"
+                  className="rounded-xl border border-neutral-300 bg-white px-4 py-3"
+                />
+
+                <input
+                  type="number"
+                  min="0"
+                  name="station_walk_minutes"
+                  placeholder="步行分鐘，例如：6"
+                  className="rounded-xl border border-neutral-300 bg-white px-4 py-3"
+                />
+              </div>
+            </div>
 
             <input
               type="url"
@@ -156,31 +202,38 @@ export default async function StoresAdminPage() {
                     className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3"
                   >
                     {brands?.map((brand) => (
-                      <option key={brand.id} value={brand.id}>
+                      <option
+                        key={brand.id}
+                        value={brand.id}
+                      >
                         {brand.name}
                       </option>
                     ))}
                   </select>
 
-                  <input
-                    type="text"
-                    name="name"
-                    defaultValue={store.name}
-                    required
-                    className="w-full rounded-xl border border-neutral-300 px-4 py-3"
-                  />
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <input
+                      type="text"
+                      name="name"
+                      defaultValue={store.name}
+                      required
+                      className="rounded-xl border border-neutral-300 px-4 py-3"
+                    />
 
-                  <input
-                    type="text"
-                    name="area"
-                    defaultValue={store.area || ""}
-                    className="w-full rounded-xl border border-neutral-300 px-4 py-3"
-                  />
+                    <input
+                      type="text"
+                      name="area"
+                      defaultValue={store.area || ""}
+                      placeholder="區域"
+                      className="rounded-xl border border-neutral-300 px-4 py-3"
+                    />
+                  </div>
 
                   <input
                     type="text"
                     name="address"
                     defaultValue={store.address || ""}
+                    placeholder="地址"
                     className="w-full rounded-xl border border-neutral-300 px-4 py-3"
                   />
 
@@ -188,20 +241,76 @@ export default async function StoresAdminPage() {
                     type="text"
                     name="hours"
                     defaultValue={store.hours || ""}
+                    placeholder="營業時間"
                     className="w-full rounded-xl border border-neutral-300 px-4 py-3"
                   />
+
+                  <div className="rounded-2xl bg-neutral-50 p-5">
+                    <h3 className="font-bold">
+                      🚇 最近地鐵站
+                    </h3>
+
+                    <div className="mt-4 grid gap-4 md:grid-cols-2">
+                      <input
+                        type="text"
+                        name="nearest_station"
+                        defaultValue={
+                          store.nearest_station || ""
+                        }
+                        placeholder="最近地鐵站"
+                        className="rounded-xl border border-neutral-300 bg-white px-4 py-3"
+                      />
+
+                      <input
+                        type="text"
+                        name="station_line"
+                        defaultValue={
+                          store.station_line || ""
+                        }
+                        placeholder="路線"
+                        className="rounded-xl border border-neutral-300 bg-white px-4 py-3"
+                      />
+
+                      <input
+                        type="text"
+                        name="station_exit"
+                        defaultValue={
+                          store.station_exit || ""
+                        }
+                        placeholder="出口"
+                        className="rounded-xl border border-neutral-300 bg-white px-4 py-3"
+                      />
+
+                      <input
+                        type="number"
+                        min="0"
+                        name="station_walk_minutes"
+                        defaultValue={
+                          store.station_walk_minutes ?? ""
+                        }
+                        placeholder="步行分鐘"
+                        className="rounded-xl border border-neutral-300 bg-white px-4 py-3"
+                      />
+                    </div>
+                  </div>
 
                   <input
                     type="url"
                     name="naver_map_url"
-                    defaultValue={store.naver_map_url || ""}
+                    defaultValue={
+                      store.naver_map_url || ""
+                    }
+                    placeholder="Naver Map URL"
                     className="w-full rounded-xl border border-neutral-300 px-4 py-3"
                   />
 
                   <input
                     type="url"
                     name="google_map_url"
-                    defaultValue={store.google_map_url || ""}
+                    defaultValue={
+                      store.google_map_url || ""
+                    }
+                    placeholder="Google Maps URL"
                     className="w-full rounded-xl border border-neutral-300 px-4 py-3"
                   />
 

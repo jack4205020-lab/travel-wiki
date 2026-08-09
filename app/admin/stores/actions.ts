@@ -26,14 +26,37 @@ export async function addStore(formData: FormData) {
   const area = String(formData.get("area") || "").trim();
   const address = String(formData.get("address") || "").trim();
   const hours = String(formData.get("hours") || "").trim();
+
+  const nearestStation = String(
+    formData.get("nearest_station") || ""
+  ).trim();
+
+  const stationLine = String(
+    formData.get("station_line") || ""
+  ).trim();
+
+  const stationExit = String(
+    formData.get("station_exit") || ""
+  ).trim();
+
+  const walkMinutesRaw = String(
+    formData.get("station_walk_minutes") || ""
+  ).trim();
+
   const naverMapUrl = String(
     formData.get("naver_map_url") || ""
   ).trim();
+
   const googleMapUrl = String(
     formData.get("google_map_url") || ""
   ).trim();
 
   if (!brandId || !name) return;
+
+  const walkMinutes =
+    walkMinutesRaw === ""
+      ? null
+      : Number(walkMinutesRaw);
 
   const { error } = await supabase
     .from("stores")
@@ -43,6 +66,13 @@ export async function addStore(formData: FormData) {
       area: area || null,
       address: address || null,
       hours: hours || null,
+      nearest_station: nearestStation || null,
+      station_line: stationLine || null,
+      station_exit: stationExit || null,
+      station_walk_minutes:
+        Number.isNaN(walkMinutes)
+          ? null
+          : walkMinutes,
       naver_map_url: naverMapUrl || null,
       google_map_url: googleMapUrl || null,
     });
@@ -64,14 +94,37 @@ export async function updateStore(formData: FormData) {
   const area = String(formData.get("area") || "").trim();
   const address = String(formData.get("address") || "").trim();
   const hours = String(formData.get("hours") || "").trim();
+
+  const nearestStation = String(
+    formData.get("nearest_station") || ""
+  ).trim();
+
+  const stationLine = String(
+    formData.get("station_line") || ""
+  ).trim();
+
+  const stationExit = String(
+    formData.get("station_exit") || ""
+  ).trim();
+
+  const walkMinutesRaw = String(
+    formData.get("station_walk_minutes") || ""
+  ).trim();
+
   const naverMapUrl = String(
     formData.get("naver_map_url") || ""
   ).trim();
+
   const googleMapUrl = String(
     formData.get("google_map_url") || ""
   ).trim();
 
   if (!id || !brandId || !name) return;
+
+  const walkMinutes =
+    walkMinutesRaw === ""
+      ? null
+      : Number(walkMinutesRaw);
 
   const { error } = await supabase
     .from("stores")
@@ -81,6 +134,13 @@ export async function updateStore(formData: FormData) {
       area: area || null,
       address: address || null,
       hours: hours || null,
+      nearest_station: nearestStation || null,
+      station_line: stationLine || null,
+      station_exit: stationExit || null,
+      station_walk_minutes:
+        Number.isNaN(walkMinutes)
+          ? null
+          : walkMinutes,
       naver_map_url: naverMapUrl || null,
       google_map_url: googleMapUrl || null,
     })
