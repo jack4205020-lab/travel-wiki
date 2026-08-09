@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
+import DeleteForm from "@/components/DeleteForm";
+
 import {
   addCategory,
   updateCategory,
@@ -39,18 +41,7 @@ export default async function CategoriesAdminPage() {
       id,
       name,
       emoji,
-      city_id,
-      cities (
-        id,
-        name,
-        emoji,
-        country_id,
-        countries (
-          id,
-          name,
-          emoji
-        )
-      )
+      city_id
     `)
     .order("id");
 
@@ -73,10 +64,6 @@ export default async function CategoriesAdminPage() {
           <h1 className="mt-3 text-4xl font-bold">
             🗂️ 分類管理
           </h1>
-
-          <p className="mt-3 text-neutral-500">
-            選擇城市後新增、編輯或刪除分類
-          </p>
         </section>
 
         <section className="mb-10 rounded-3xl border border-neutral-200 bg-white p-8">
@@ -93,32 +80,20 @@ export default async function CategoriesAdminPage() {
               required
               className="rounded-xl border border-neutral-300 bg-white px-4 py-3"
             >
-              <option value="">
-                選擇城市
-              </option>
+              <option value="">選擇城市</option>
 
-              {cities?.map((city) => {
-                const country = Array.isArray(city.countries)
-                  ? city.countries[0]
-                  : city.countries;
-
-                return (
-                  <option
-                    key={city.id}
-                    value={city.id}
-                  >
-                    {country?.emoji} {country?.name} / {city.emoji} {city.name}
-                  </option>
-                );
-              })}
+              {cities?.map((city) => (
+                <option key={city.id} value={city.id}>
+                  {city.emoji} {city.name}
+                </option>
+              ))}
             </select>
 
             <input
               type="text"
               name="emoji"
               defaultValue="📍"
-              placeholder="🛍️"
-              className="rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+              className="rounded-xl border border-neutral-300 px-4 py-3"
             />
 
             <input
@@ -126,12 +101,12 @@ export default async function CategoriesAdminPage() {
               name="name"
               required
               placeholder="例如：咖啡廳"
-              className="rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+              className="rounded-xl border border-neutral-300 px-4 py-3"
             />
 
             <button
               type="submit"
-              className="rounded-xl bg-black px-6 py-3 font-medium text-white hover:bg-neutral-700"
+              className="rounded-xl bg-black px-6 py-3 font-medium text-white"
             >
               新增
             </button>
@@ -165,27 +140,18 @@ export default async function CategoriesAdminPage() {
                     required
                     className="rounded-xl border border-neutral-300 bg-white px-4 py-3"
                   >
-                    {cities?.map((city) => {
-                      const country = Array.isArray(city.countries)
-                        ? city.countries[0]
-                        : city.countries;
-
-                      return (
-                        <option
-                          key={city.id}
-                          value={city.id}
-                        >
-                          {country?.emoji} {country?.name} / {city.emoji} {city.name}
-                        </option>
-                      );
-                    })}
+                    {cities?.map((city) => (
+                      <option key={city.id} value={city.id}>
+                        {city.emoji} {city.name}
+                      </option>
+                    ))}
                   </select>
 
                   <input
                     type="text"
                     name="emoji"
                     defaultValue={category.emoji}
-                    className="rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+                    className="rounded-xl border border-neutral-300 px-4 py-3"
                   />
 
                   <input
@@ -193,40 +159,34 @@ export default async function CategoriesAdminPage() {
                     name="name"
                     defaultValue={category.name}
                     required
-                    className="rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+                    className="rounded-xl border border-neutral-300 px-4 py-3"
                   />
 
                   <button
                     type="submit"
-                    className="rounded-xl border border-neutral-300 bg-white px-5 py-3 font-medium hover:bg-neutral-100"
+                    className="rounded-xl border border-neutral-300 bg-white px-5 py-3"
                   >
                     儲存修改
                   </button>
                 </form>
 
-                <form
-                  action={deleteCategory}
-                  className="mt-4"
-                >
-                  <input
-                    type="hidden"
-                    name="id"
-                    value={category.id}
-                  />
+                <div className="mt-5 border-t border-neutral-100 pt-4">
+                  <p className="mb-3 text-xs text-neutral-400">
+                    注意：刪除分類會連同底下所有品牌與分店一起刪除。
+                  </p>
 
-                  <input
-                    type="hidden"
-                    name="city_id"
-                    value={category.city_id}
-                  />
+                  <DeleteForm
+                    action={deleteCategory}
+                    id={category.id}
+                    extraFields={{
+                      city_id: category.city_id,
+                    }}
+                    label="刪除這個分類"
+                    message={`確定要刪除「${category.name}」嗎？
 
-                  <button
-                    type="submit"
-                    className="text-sm font-medium text-red-600 hover:text-red-800"
-                  >
-                    刪除這個分類
-                  </button>
-                </form>
+底下所有品牌和分店都會一起被刪除，而且無法復原。`}
+                  />
+                </div>
               </div>
             ))}
           </section>

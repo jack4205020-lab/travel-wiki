@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
+import DeleteForm from "@/components/DeleteForm";
+
 import {
   addCity,
   updateCity,
@@ -77,15 +79,10 @@ export default async function CitiesAdminPage() {
               required
               className="rounded-xl border border-neutral-300 bg-white px-4 py-3"
             >
-              <option value="">
-                選擇國家
-              </option>
+              <option value="">選擇國家</option>
 
               {countries?.map((country) => (
-                <option
-                  key={country.id}
-                  value={country.id}
-                >
+                <option key={country.id} value={country.id}>
                   {country.emoji} {country.name}
                 </option>
               ))}
@@ -95,8 +92,7 @@ export default async function CitiesAdminPage() {
               type="text"
               name="emoji"
               defaultValue="📍"
-              placeholder="🏙️"
-              className="rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+              className="rounded-xl border border-neutral-300 px-4 py-3"
             />
 
             <input
@@ -104,12 +100,12 @@ export default async function CitiesAdminPage() {
               name="name"
               required
               placeholder="例如：濟州"
-              className="rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+              className="rounded-xl border border-neutral-300 px-4 py-3"
             />
 
             <button
               type="submit"
-              className="rounded-xl bg-black px-6 py-3 font-medium text-white hover:bg-neutral-700"
+              className="rounded-xl bg-black px-6 py-3 font-medium text-white"
             >
               新增
             </button>
@@ -144,10 +140,7 @@ export default async function CitiesAdminPage() {
                     className="rounded-xl border border-neutral-300 bg-white px-4 py-3"
                   >
                     {countries?.map((country) => (
-                      <option
-                        key={country.id}
-                        value={country.id}
-                      >
+                      <option key={country.id} value={country.id}>
                         {country.emoji} {country.name}
                       </option>
                     ))}
@@ -157,7 +150,7 @@ export default async function CitiesAdminPage() {
                     type="text"
                     name="emoji"
                     defaultValue={city.emoji}
-                    className="rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+                    className="rounded-xl border border-neutral-300 px-4 py-3"
                   />
 
                   <input
@@ -165,40 +158,34 @@ export default async function CitiesAdminPage() {
                     name="name"
                     defaultValue={city.name}
                     required
-                    className="rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+                    className="rounded-xl border border-neutral-300 px-4 py-3"
                   />
 
                   <button
                     type="submit"
-                    className="rounded-xl border border-neutral-300 bg-white px-5 py-3 font-medium hover:bg-neutral-100"
+                    className="rounded-xl border border-neutral-300 bg-white px-5 py-3"
                   >
                     儲存修改
                   </button>
                 </form>
 
-                <form
-                  action={deleteCity}
-                  className="mt-4"
-                >
-                  <input
-                    type="hidden"
-                    name="id"
-                    value={city.id}
-                  />
+                <div className="mt-5 border-t border-neutral-100 pt-4">
+                  <p className="mb-3 text-xs text-neutral-400">
+                    注意：刪除城市會連同底下所有分類、品牌與分店一起刪除。
+                  </p>
 
-                  <input
-                    type="hidden"
-                    name="country_id"
-                    value={city.country_id}
-                  />
+                  <DeleteForm
+                    action={deleteCity}
+                    id={city.id}
+                    extraFields={{
+                      country_id: city.country_id,
+                    }}
+                    label="刪除這個城市"
+                    message={`確定要刪除「${city.name}」嗎？
 
-                  <button
-                    type="submit"
-                    className="text-sm font-medium text-red-600 hover:text-red-800"
-                  >
-                    刪除這個城市
-                  </button>
-                </form>
+底下所有分類、品牌和分店都會一起被刪除，而且無法復原。`}
+                  />
+                </div>
               </div>
             ))}
           </section>

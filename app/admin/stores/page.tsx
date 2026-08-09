@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
+import DeleteForm from "@/components/DeleteForm";
+
 import {
   addStore,
   updateStore,
@@ -20,64 +22,12 @@ export default async function StoresAdminPage() {
 
   const { data: brands } = await supabase
     .from("brands")
-    .select(`
-      id,
-      name,
-      category_id,
-      categories (
-        id,
-        name,
-        emoji,
-        city_id,
-        cities (
-          id,
-          name,
-          emoji,
-          country_id,
-          countries (
-            id,
-            name,
-            emoji
-          )
-        )
-      )
-    `)
+    .select("*")
     .order("id");
 
   const { data: stores, error } = await supabase
     .from("stores")
-    .select(`
-      id,
-      brand_id,
-      name,
-      area,
-      address,
-      hours,
-      naver_map_url,
-      google_map_url,
-      brands (
-        id,
-        name,
-        category_id,
-        categories (
-          id,
-          name,
-          emoji,
-          city_id,
-          cities (
-            id,
-            name,
-            emoji,
-            country_id,
-            countries (
-              id,
-              name,
-              emoji
-            )
-          )
-        )
-      )
-    `)
+    .select("*")
     .order("id");
 
   return (
@@ -99,10 +49,6 @@ export default async function StoresAdminPage() {
           <h1 className="mt-3 text-4xl font-bold">
             📍 分店管理
           </h1>
-
-          <p className="mt-3 text-neutral-500">
-            新增、編輯地址、營業時間與地圖連結
-          </p>
         </section>
 
         <section className="mb-10 rounded-3xl border border-neutral-200 bg-white p-8">
@@ -119,42 +65,13 @@ export default async function StoresAdminPage() {
               required
               className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3"
             >
-              <option value="">
-                選擇品牌
-              </option>
+              <option value="">選擇品牌</option>
 
-              {brands?.map((brand) => {
-                const category = Array.isArray(brand.categories)
-                  ? brand.categories[0]
-                  : brand.categories;
-
-                const city = category
-                  ? Array.isArray(category.cities)
-                    ? category.cities[0]
-                    : category.cities
-                  : null;
-
-                const country = city
-                  ? Array.isArray(city.countries)
-                    ? city.countries[0]
-                    : city.countries
-                  : null;
-
-                return (
-                  <option
-                    key={brand.id}
-                    value={brand.id}
-                  >
-                    {country?.emoji} {country?.name}
-                    {" / "}
-                    {city?.emoji} {city?.name}
-                    {" / "}
-                    {category?.emoji} {category?.name}
-                    {" / "}
-                    {brand.name}
-                  </option>
-                );
-              })}
+              {brands?.map((brand) => (
+                <option key={brand.id} value={brand.id}>
+                  {brand.name}
+                </option>
+              ))}
             </select>
 
             <div className="grid gap-4 md:grid-cols-2">
@@ -163,48 +80,48 @@ export default async function StoresAdminPage() {
                 name="name"
                 required
                 placeholder="分店名稱"
-                className="rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+                className="rounded-xl border border-neutral-300 px-4 py-3"
               />
 
               <input
                 type="text"
                 name="area"
-                placeholder="區域，例如：聖水"
-                className="rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+                placeholder="區域"
+                className="rounded-xl border border-neutral-300 px-4 py-3"
               />
             </div>
 
             <input
               type="text"
               name="address"
-              placeholder="地址，例如：서울 성동구..."
-              className="w-full rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+              placeholder="地址"
+              className="w-full rounded-xl border border-neutral-300 px-4 py-3"
             />
 
             <input
               type="text"
               name="hours"
-              placeholder="營業時間，例如：11:00–21:00"
-              className="w-full rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+              placeholder="營業時間"
+              className="w-full rounded-xl border border-neutral-300 px-4 py-3"
             />
 
             <input
               type="url"
               name="naver_map_url"
               placeholder="Naver Map URL"
-              className="w-full rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+              className="w-full rounded-xl border border-neutral-300 px-4 py-3"
             />
 
             <input
               type="url"
               name="google_map_url"
-              placeholder="Google Maps URL（選填）"
-              className="w-full rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+              placeholder="Google Maps URL"
+              className="w-full rounded-xl border border-neutral-300 px-4 py-3"
             />
 
             <button
               type="submit"
-              className="rounded-xl bg-black px-6 py-3 font-medium text-white hover:bg-neutral-700"
+              className="rounded-xl bg-black px-6 py-3 font-medium text-white"
             >
               新增分店
             </button>
@@ -238,122 +155,77 @@ export default async function StoresAdminPage() {
                     required
                     className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3"
                   >
-                    {brands?.map((brand) => {
-                      const category = Array.isArray(brand.categories)
-                        ? brand.categories[0]
-                        : brand.categories;
-
-                      const city = category
-                        ? Array.isArray(category.cities)
-                          ? category.cities[0]
-                          : category.cities
-                        : null;
-
-                      const country = city
-                        ? Array.isArray(city.countries)
-                          ? city.countries[0]
-                          : city.countries
-                        : null;
-
-                      return (
-                        <option
-                          key={brand.id}
-                          value={brand.id}
-                        >
-                          {country?.emoji} {country?.name}
-                          {" / "}
-                          {city?.emoji} {city?.name}
-                          {" / "}
-                          {category?.emoji} {category?.name}
-                          {" / "}
-                          {brand.name}
-                        </option>
-                      );
-                    })}
+                    {brands?.map((brand) => (
+                      <option key={brand.id} value={brand.id}>
+                        {brand.name}
+                      </option>
+                    ))}
                   </select>
 
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <input
-                      type="text"
-                      name="name"
-                      defaultValue={store.name}
-                      required
-                      placeholder="分店名稱"
-                      className="rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
-                    />
+                  <input
+                    type="text"
+                    name="name"
+                    defaultValue={store.name}
+                    required
+                    className="w-full rounded-xl border border-neutral-300 px-4 py-3"
+                  />
 
-                    <input
-                      type="text"
-                      name="area"
-                      defaultValue={store.area || ""}
-                      placeholder="區域"
-                      className="rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
-                    />
-                  </div>
+                  <input
+                    type="text"
+                    name="area"
+                    defaultValue={store.area || ""}
+                    className="w-full rounded-xl border border-neutral-300 px-4 py-3"
+                  />
 
                   <input
                     type="text"
                     name="address"
                     defaultValue={store.address || ""}
-                    placeholder="地址"
-                    className="w-full rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+                    className="w-full rounded-xl border border-neutral-300 px-4 py-3"
                   />
 
                   <input
                     type="text"
                     name="hours"
                     defaultValue={store.hours || ""}
-                    placeholder="營業時間"
-                    className="w-full rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+                    className="w-full rounded-xl border border-neutral-300 px-4 py-3"
                   />
 
                   <input
                     type="url"
                     name="naver_map_url"
                     defaultValue={store.naver_map_url || ""}
-                    placeholder="Naver Map URL"
-                    className="w-full rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+                    className="w-full rounded-xl border border-neutral-300 px-4 py-3"
                   />
 
                   <input
                     type="url"
                     name="google_map_url"
                     defaultValue={store.google_map_url || ""}
-                    placeholder="Google Maps URL"
-                    className="w-full rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+                    className="w-full rounded-xl border border-neutral-300 px-4 py-3"
                   />
 
                   <button
                     type="submit"
-                    className="rounded-xl border border-neutral-300 bg-white px-5 py-3 font-medium hover:bg-neutral-100"
+                    className="rounded-xl border border-neutral-300 bg-white px-5 py-3"
                   >
                     儲存修改
                   </button>
                 </form>
 
-                <form
-                  action={deleteStore}
-                  className="mt-4"
-                >
-                  <input
-                    type="hidden"
-                    name="id"
-                    value={store.id}
-                  />
+                <div className="mt-5 border-t border-neutral-100 pt-4">
+                  <DeleteForm
+                    action={deleteStore}
+                    id={store.id}
+                    extraFields={{
+                      brand_id: store.brand_id,
+                    }}
+                    label="刪除這間分店"
+                    message={`確定要刪除「${store.name}」嗎？
 
-                  <input
-                    type="hidden"
-                    name="brand_id"
-                    value={store.brand_id}
+這個動作無法復原。`}
                   />
-
-                  <button
-                    type="submit"
-                    className="text-sm font-medium text-red-600 hover:text-red-800"
-                  >
-                    刪除這間分店
-                  </button>
-                </form>
+                </div>
               </div>
             ))}
           </section>

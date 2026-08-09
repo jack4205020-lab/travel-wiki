@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
+import DeleteButton from "@/components/DeleteButton";
+
 import {
   addCountry,
   updateCountry,
@@ -126,23 +128,24 @@ export default async function CountriesAdminPage() {
                   </button>
                 </form>
 
-                <form
-                  action={deleteCountry}
-                  className="mt-4"
-                >
-                  <input
-                    type="hidden"
-                    name="id"
-                    value={country.id}
-                  />
+                <div className="mt-5 border-t border-neutral-100 pt-4">
+                  <p className="mb-3 text-xs text-neutral-400">
+                    注意：刪除國家會連同底下所有城市、分類、品牌與分店一起刪除。
+                  </p>
 
-                  <button
-                    type="submit"
-                    className="text-sm font-medium text-red-600 hover:text-red-800"
-                  >
-                    刪除這個國家
-                  </button>
-                </form>
+                  <form action={deleteCountry}>
+                    <input
+                      type="hidden"
+                      name="id"
+                      value={country.id}
+                    />
+
+                    <DeleteButton
+                      label="刪除這個國家"
+                      message={`確定要刪除「${country.name}」嗎？底下所有城市、分類、品牌和分店都會一起被刪除，而且無法復原。`}
+                    />
+                  </form>
+                </div>
               </div>
             ))}
           </section>

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
+import DeleteForm from "@/components/DeleteForm";
+
 import {
   addBrand,
   updateBrand,
@@ -20,51 +22,12 @@ export default async function BrandsAdminPage() {
 
   const { data: categories } = await supabase
     .from("categories")
-    .select(`
-      id,
-      name,
-      emoji,
-      city_id,
-      cities (
-        id,
-        name,
-        emoji,
-        country_id,
-        countries (
-          id,
-          name,
-          emoji
-        )
-      )
-    `)
+    .select("*")
     .order("id");
 
   const { data: brands, error } = await supabase
     .from("brands")
-    .select(`
-      id,
-      name,
-      type,
-      description,
-      category_id,
-      categories (
-        id,
-        name,
-        emoji,
-        city_id,
-        cities (
-          id,
-          name,
-          emoji,
-          country_id,
-          countries (
-            id,
-            name,
-            emoji
-          )
-        )
-      )
-    `)
+    .select("*")
     .order("id");
 
   return (
@@ -86,10 +49,6 @@ export default async function BrandsAdminPage() {
           <h1 className="mt-3 text-4xl font-bold">
             🏷️ 品牌管理
           </h1>
-
-          <p className="mt-3 text-neutral-500">
-            選擇分類後新增、編輯或刪除品牌
-          </p>
         </section>
 
         <section className="mb-10 rounded-3xl border border-neutral-200 bg-white p-8">
@@ -106,30 +65,13 @@ export default async function BrandsAdminPage() {
               required
               className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3"
             >
-              <option value="">
-                選擇分類
-              </option>
+              <option value="">選擇分類</option>
 
-              {categories?.map((category) => {
-                const city = Array.isArray(category.cities)
-                  ? category.cities[0]
-                  : category.cities;
-
-                const country = city
-                  ? Array.isArray(city.countries)
-                    ? city.countries[0]
-                    : city.countries
-                  : null;
-
-                return (
-                  <option
-                    key={category.id}
-                    value={category.id}
-                  >
-                    {country?.emoji} {country?.name} / {city?.emoji} {city?.name} / {category.emoji} {category.name}
-                  </option>
-                );
-              })}
+              {categories?.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.emoji} {category.name}
+                </option>
+              ))}
             </select>
 
             <div className="grid gap-4 md:grid-cols-2">
@@ -137,15 +79,15 @@ export default async function BrandsAdminPage() {
                 type="text"
                 name="name"
                 required
-                placeholder="例如：Gentle Monster"
-                className="rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+                placeholder="品牌名稱"
+                className="rounded-xl border border-neutral-300 px-4 py-3"
               />
 
               <input
                 type="text"
                 name="type"
-                placeholder="例如：眼鏡"
-                className="rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+                placeholder="類型"
+                className="rounded-xl border border-neutral-300 px-4 py-3"
               />
             </div>
 
@@ -153,12 +95,12 @@ export default async function BrandsAdminPage() {
               name="description"
               placeholder="品牌簡介"
               rows={4}
-              className="w-full rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+              className="w-full rounded-xl border border-neutral-300 px-4 py-3"
             />
 
             <button
               type="submit"
-              className="rounded-xl bg-black px-6 py-3 font-medium text-white hover:bg-neutral-700"
+              className="rounded-xl bg-black px-6 py-3 font-medium text-white"
             >
               新增品牌
             </button>
@@ -192,26 +134,11 @@ export default async function BrandsAdminPage() {
                     required
                     className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3"
                   >
-                    {categories?.map((category) => {
-                      const city = Array.isArray(category.cities)
-                        ? category.cities[0]
-                        : category.cities;
-
-                      const country = city
-                        ? Array.isArray(city.countries)
-                          ? city.countries[0]
-                          : city.countries
-                        : null;
-
-                      return (
-                        <option
-                          key={category.id}
-                          value={category.id}
-                        >
-                          {country?.emoji} {country?.name} / {city?.emoji} {city?.name} / {category.emoji} {category.name}
-                        </option>
-                      );
-                    })}
+                    {categories?.map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.emoji} {category.name}
+                      </option>
+                    ))}
                   </select>
 
                   <div className="grid gap-4 md:grid-cols-2">
@@ -220,15 +147,14 @@ export default async function BrandsAdminPage() {
                       name="name"
                       defaultValue={brand.name}
                       required
-                      className="rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+                      className="rounded-xl border border-neutral-300 px-4 py-3"
                     />
 
                     <input
                       type="text"
                       name="type"
                       defaultValue={brand.type || ""}
-                      placeholder="類型"
-                      className="rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+                      className="rounded-xl border border-neutral-300 px-4 py-3"
                     />
                   </div>
 
@@ -236,40 +162,34 @@ export default async function BrandsAdminPage() {
                     name="description"
                     defaultValue={brand.description || ""}
                     rows={4}
-                    className="w-full rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
+                    className="w-full rounded-xl border border-neutral-300 px-4 py-3"
                   />
 
                   <button
                     type="submit"
-                    className="rounded-xl border border-neutral-300 bg-white px-5 py-3 font-medium hover:bg-neutral-100"
+                    className="rounded-xl border border-neutral-300 bg-white px-5 py-3"
                   >
                     儲存修改
                   </button>
                 </form>
 
-                <form
-                  action={deleteBrand}
-                  className="mt-4"
-                >
-                  <input
-                    type="hidden"
-                    name="id"
-                    value={brand.id}
-                  />
+                <div className="mt-5 border-t border-neutral-100 pt-4">
+                  <p className="mb-3 text-xs text-neutral-400">
+                    注意：刪除品牌會連同底下所有分店一起刪除。
+                  </p>
 
-                  <input
-                    type="hidden"
-                    name="category_id"
-                    value={brand.category_id}
-                  />
+                  <DeleteForm
+                    action={deleteBrand}
+                    id={brand.id}
+                    extraFields={{
+                      category_id: brand.category_id,
+                    }}
+                    label="刪除這個品牌"
+                    message={`確定要刪除「${brand.name}」嗎？
 
-                  <button
-                    type="submit"
-                    className="text-sm font-medium text-red-600 hover:text-red-800"
-                  >
-                    刪除這個品牌
-                  </button>
-                </form>
+底下所有分店都會一起被刪除，而且無法復原。`}
+                  />
+                </div>
               </div>
             ))}
           </section>
