@@ -52,12 +52,27 @@ article,dialog{background:white;border:1px solid var(--line);border-radius:20px;
 article img,dialog img{width:100%;height:160px;object-fit:cover;border-radius:12px}.wide{display:block}.wide #panel,[hidden]{display:none!important}.wide #cards{grid-template-columns:repeat(auto-fill,minmax(285px,1fr));max-height:none;overflow:visible}.wide #cards.compact{grid-template-columns:1fr}.compact article{padding:14px 53px 14px 16px;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px}.compact .title{font-size:16px}.compact img{display:none}
 dialog{color:inherit;padding:26px;width:min(94%,490px);max-height:87dvh;overflow:auto;box-shadow:0 18px 70px #15392f29}dialog::backdrop{background:#122e2866}h2{margin:12px 0;font-size:24px}.close{float:right;padding:5px 11px}.tags{flex-wrap:wrap}dialog .primary{margin-top:20px;width:100%}dialog img{height:auto;max-height:290px;margin:12px 0}footer{margin:0 3% 18px;color:#61776e;font-size:12px}footer a{text-decoration:underline}
 @media(max-width:760px){header{flex-wrap:wrap;padding:10px 4%}.logo{font-size:20px}.logo svg{width:30px}nav{order:3;width:100%}nav button{flex:1;padding:8px 2px;font-size:14px}.tools{padding:10px 3%;gap:6px}.tools button,.tools select{padding:9px;font-size:14px}.tools input{width:100%;flex-basis:100%;font-size:16px}.tools select{flex:1;max-width:48%}main{display:flex;flex-direction:column;gap:8px}#panel{height:42dvh;min-height:275px}#cards{max-height:none;padding:0}#legend{font-size:11px;top:7px;left:7px}.bar strong{font-size:16px}}
+
+#quick,#cats{display:grid;gap:8px;grid-template-columns:repeat(8,minmax(0,1fr))}
+#quick{margin:0 3% 14px}
+#cats{grid-template-columns:1fr 1fr}
+#quick button,#cats button{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 3px;font-weight:700;white-space:nowrap;font-size:15px;transition:background .13s,box-shadow .13s}
+#quick button:hover,#cats button:hover{box-shadow:0 3px 9px #183e3517;border-color:#699785}
+#quick b,#cats b{font:600 12px system-ui;font-variant-numeric:tabular-nums;color:#567569;background:#f0f4ef;border-radius:12px;padding:2px 6px}
+#quick .on b,#cats .on b{background:#ffffff25;color:white}
+#quick i,#cats i{font:normal 18px/1 system-ui}
+#cats button{justify-content:flex-start;padding:13px 10px}
+#cats b{margin-left:auto}
+#panel{height:calc(100dvh - 241px)}#cards{max-height:calc(100dvh - 305px);min-height:365px}
+.wide #cards{max-height:none}
+@media(max-width:1040px){#quick{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#quick button{font-size:14px;padding:7px 2px}#panel{height:calc(100dvh - 279px)}#cards{max-height:calc(100dvh - 343px)}}
+@media(max-width:760px){#panel{height:39dvh}#cards{max-height:none;min-height:0}#quick{margin-bottom:10px}#quick button{gap:4px;font-size:13px;display:grid;grid-template-columns:auto auto;row-gap:3px}#quick i{grid-column:1/3;font-size:17px}#quick b{font-size:11px;padding:1px 4px}#cats button{font-size:14px;gap:4px;padding:12px 6px}dialog{padding:20px}}
 </style></head><body>
 <header><div class="logo"><svg viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="13" fill="#104e40"/><path d="M8 30L15 11L21 23L27 15L33 30Z" fill="#fff7dd"/><circle cx="26" cy="9" r="4" fill="#ff8756"/></svg>Travel Wiki</div>
 <nav><button data-view="map">探索地圖</button><button data-view="list">旅遊清單</button><button data-view="me">我的紀錄</button></nav>
 <div id="home" style="font-size:14px;font-weight:700;color:#457465">韓國散步地圖</div></header>
 <div class="tools"><input type="search" id="q" aria-label="搜尋" placeholder="搜尋店名、地區、地鐵站或料理…"><select id="city" aria-label="城市"></select><button id="filters">篩選</button><button id="saved">♡ 收藏</button><button id="random" class="dice">隨機推薦</button></div>
-<main><section id="panel"><div id="map"></div><div id="legend"></div><button id="fit">全覽</button></section>
+<div id="quick" role="group" aria-label="分類，可複選"></div><main><section id="panel"><div id="map"></div><div id="legend"></div><button id="fit">全覽</button></section>
 <section id="side"><div class="bar"><strong id="summary"></strong><div class="row" id="options"></div></div><div id="cards"></div></section></main>
 <footer>收藏與到訪紀錄存在此瀏覽器。<span id="status"></span>　<a href="https://github.com/daehyub71/seoul-subway-insight/blob/main/docs/STATION_COORDS.md" target="_blank" rel="noopener">車站座標來源</a></footer>
 <dialog id="dialog"></dialog>
@@ -125,6 +140,27 @@ function fit(){
  else if(pts.length)map.fitBounds(pts,{padding:[46,56],maxZoom:15,animate:false});
  draw();
 }
+
+const kinds=['咖啡廳','文創','景點','服飾','汗蒸幕','飾品','餐廳'];
+const icons=['✦','☕','🎨','🏛️','👕','♨️','💍','🍽️'];
+function categories(box,active,base,change){
+ const labels=['全部',...kinds];
+ if(!box.children.length)box.innerHTML=labels.map((label,i)=>'<button type="button"><i aria-hidden="true">'+icons[i]+'</i>'+label+'<b></b></button>').join('');
+ Array.from(box.children).forEach((button,i)=>{
+   const label=labels[i],on=i?active.includes(label):!active.length;
+   const count=i?base.filter(p=>p.category===label).length:base.length;
+   button.classList.toggle('on',on);
+   button.setAttribute('aria-pressed',String(on));
+   button.setAttribute('aria-label',label+'，'+count+' 筆');
+   button.querySelector('b').textContent=count;
+   button.onclick=()=>{
+     if(!i)active.length=0;
+     else if(on)active.splice(active.indexOf(label),1);
+     else active.push(label);
+     change();
+   };
+ });
+}
 function render(reset=true){
  if(!['map','list','me'].includes(view))view='map';
  if(location.hash!=='#'+view)try{history.replaceState(null,'','#'+view)}catch{}
@@ -133,7 +169,9 @@ function render(reset=true){
  $('#saved').classList.toggle('on',only);
  $('#filters').textContent='篩選'+(areas.length+selected.length?' ('+(areas.length+selected.length)+')':'');
  const terms=q.value.trim().toLowerCase().split(/\s+/);
- rows=places.filter(p=>(!only||flag(p,'fav'))&&(view!=='me'||flag(p,'fav')||flag(p,'visited'))&&(!city.value||city.value===p.where)&&(!areas.length||areas.includes(p.area))&&(!selected.length||selected.includes(p.category))&&terms.every(t=>p.text.includes(t)));
+ const eligible=places.filter(p=>(!only||flag(p,'fav'))&&(view!=='me'||flag(p,'fav')||flag(p,'visited'))&&(!city.value||city.value===p.where)&&(!areas.length||areas.includes(p.area))&&terms.every(t=>p.text.includes(t)));
+ categories($('#quick'),selected,eligible,()=>{focus='';render()});
+ rows=eligible.filter(p=>!selected.length||selected.includes(p.category));
  groups={};
  for(const p of rows)if(p.station)(groups[p.station]??=[]).push(p);
  if(!groups[focus]||view!=='map')focus='';
@@ -158,15 +196,19 @@ $('#cards').onclick=e=>{
 };
 $('#filters').onclick=()=>{
  let cats=[...selected],zones=[...areas];
- const base=places.filter(p=>!city.value||p.where===city.value);
+ const base=places.filter(p=>(!city.value||p.where===city.value)&&(!only||flag(p,'fav'))&&(view!=='me'||flag(p,'fav')||flag(p,'visited'))&&q.value.trim().toLowerCase().split(/\s+/).every(t=>p.text.includes(t)));
  show('<h2>篩選地點</h2><p>分類 · 可複選</p><div class="tags" id="cats"></div><p>地區 · 可複選</p><div class="tags" id="zones"></div><br><button id="reset">清除條件</button><button class="primary" id="apply">套用篩選</button>');
  function chips(id,values,active){
   $(id).replaceChildren(...unique(values).map(v=>{
    const b=document.createElement('button');b.textContent=v;b.classList.toggle('on',active.includes(v));
-   b.onclick=()=>{if(active.includes(v))active.splice(active.indexOf(v),1);else active.push(v);b.classList.toggle('on')};return b;
+   b.onclick=()=>{if(active.includes(v))active.splice(active.indexOf(v),1);else active.push(v);b.classList.toggle('on');updateChoices()};return b;
   }));
  }
- chips('#cats',base.map(p=>p.category),cats);chips('#zones',base.map(p=>p.area),zones);
+ function updateChoices(){
+  const scoped=base.filter(p=>!zones.length||zones.includes(p.area));
+  categories($('#cats'),cats,scoped,updateChoices);
+ }
+ updateChoices();chips('#zones',base.map(p=>p.area),zones);
  $('#apply').onclick=()=>{selected=cats;areas=zones;focus='';dlg.close();render()};
  $('#reset').onclick=()=>{zones.length=cats.length=0;$('#apply').click()};
 };
